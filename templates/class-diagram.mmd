@@ -1,0 +1,60 @@
+%% class-diagram.mmd — Mermaid class diagram template
+%% Renders on GitHub (paste into a README or a .md file) and in any
+%% Mermaid viewer: https://mermaid.live
+%%
+%% This is the item-rental example from templates/crc-cards.md.
+%% Replace the classes with your own design; keep the relationship
+%% symbols honest:
+%%   <|--  inheritance (hollow triangle: child --|> parent)
+%%   *--   composition (filled diamond: whole *-- part)
+%%   o--   aggregation (hollow diamond: whole o-- part)
+%%   -->   association (a field/reference)
+%%   ..|>  realization (a class implements an interface)
+%%   "1" / "0..*" / "1..*"  multiplicity at each end
+%%
+%% Validation: NOT rendered in this pass (29 Nov 2026). Syntax follows
+%% the Mermaid classDiagram spec:
+%% https://mermaid.js.org/syntax/classDiagram.html
+
+classDiagram
+    class Member {
+        -int id
+        -String name
+        +rent(item: Item, period: DateRange) Rental
+        +canRent() bool
+    }
+    class Rental {
+        -Date start
+        -Date end
+        +isOverdue() bool
+        +lateFee() Money
+    }
+    class Item {
+        -String sku
+        -Money dailyRate
+        +isAvailable() bool
+    }
+    class DateRange {
+        -Date start
+        -Date end
+        +days() int
+    }
+    class Money {
+        -int amountCents
+        -String currency
+        +add(other: Money) Money
+    }
+    class PaymentGateway {
+        <<interface>>
+        +charge(amount: Money) bool
+    }
+    class StripeGateway {
+        +charge(amount: Money) bool
+    }
+
+    Member "1" *-- "0..*" Rental : owns
+    Rental "0..*" --> "1" Item : rents
+    Rental "1" *-- "1" DateRange : period
+    Rental ..> Money : calculates fee
+    Item "1" *-- "1" Money : daily rate
+    StripeGateway ..|> PaymentGateway : implements
